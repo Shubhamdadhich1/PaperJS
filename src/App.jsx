@@ -36,7 +36,6 @@ function getSavedProgress() {
 function getInitialTheme() {
   const savedTheme = localStorage.getItem("jspaper_theme");
   if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
-
   return window.matchMedia?.("(prefers-color-scheme: light)").matches
     ? "light"
     : "dark";
@@ -130,8 +129,8 @@ export default function App() {
     const result = executeJS(editorCode, updatedAnswers);
     setPromptAnswers(updatedAnswers);
     setInterpreterResult(result);
-    setCurrentStepIdx((previousIndex) =>
-      Math.min(previousIndex, Math.max(result.steps.length - 1, 0))
+    setCurrentStepIdx((prev) =>
+      Math.min(prev, Math.max(result.steps.length - 1, 0))
     );
   };
 
@@ -176,7 +175,6 @@ export default function App() {
         />
       );
     }
-
     if (activeSection === "practice") {
       return (
         <PracticeView
@@ -188,7 +186,6 @@ export default function App() {
         />
       );
     }
-
     return (
       <LessonContent
         lesson={currentLesson}
@@ -199,8 +196,8 @@ export default function App() {
   };
 
   const editorPanel = (
-    <div>
-      <div className="mb-3 flex items-center justify-between">
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand-purple">
             Step 1
@@ -219,7 +216,7 @@ export default function App() {
         isRunning={false}
       />
       {interpreterResult.error && (
-        <div className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {interpreterResult.error}
         </div>
       )}
@@ -227,8 +224,8 @@ export default function App() {
   );
 
   const visualizerPanel = (
-    <div>
-      <div className="mb-3">
+    <div className="flex flex-col gap-3">
+      <div>
         <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand-purple">
           Step 2
         </p>
@@ -236,7 +233,7 @@ export default function App() {
           Run and inspect each step
         </h2>
       </div>
-      <div className="h-[560px]">
+      <div className="h-[460px]">
         <Visualizer
           steps={interpreterResult.steps}
           currentStepIndex={currentStepIdx}
@@ -248,7 +245,7 @@ export default function App() {
   );
 
   return (
-    <div className={`app-shell theme-${theme} min-h-screen bg-bg-dark font-sans text-gray-100`}>
+    <div className={`theme-${theme} min-h-screen bg-bg-dark font-sans text-gray-100`}>
       <Navbar
         lessons={lessons}
         mode={mode}
@@ -259,9 +256,13 @@ export default function App() {
       />
 
       <div className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
+
+        {/* ── LEARN MODE ─────────────────────────────────────────── */}
         {mode === "learn" ? (
-          <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-            <aside className="rounded-2xl border border-white/10 bg-[#121420]/60 p-4 lg:sticky lg:top-24">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+
+            {/* Sidebar */}
+            <aside className="w-full shrink-0 rounded-2xl border border-white/10 bg-[#121420]/60 p-4 lg:sticky lg:top-24 lg:w-[220px]">
               <div className="mb-3 flex items-center gap-2 border-b border-white/10 px-2 pb-3">
                 <Layers className="h-4 w-4 text-brand-purple" />
                 <span className="text-xs font-bold uppercase tracking-widest text-gray-400">
@@ -289,7 +290,10 @@ export default function App() {
               </div>
             </aside>
 
-            <main className="min-w-0 space-y-6">
+            {/* Main content */}
+            <main className="min-w-0 flex-1 space-y-5">
+
+              {/* Tab bar */}
               <div className="flex flex-wrap gap-2 rounded-2xl border border-white/10 bg-[#121420]/60 p-2">
                 {[
                   ["theory", BookOpen, "Learn Concepts"],
@@ -316,11 +320,15 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="grid items-start gap-6 2xl:grid-cols-[minmax(340px,0.7fr)_minmax(0,1.5fr)]">
-                <div className="min-h-[560px] xl:max-h-[680px]">
+              {/* Lesson content + workspace — side by side on xl+ */}
+              <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+
+                {/* Left: lesson reading panel */}
+                <div className="overflow-y-auto rounded-2xl border border-white/10 bg-[#121420]/40 p-4 xl:max-h-[calc(100vh-180px)]">
                   {renderLearningContent()}
                 </div>
 
+                {/* Right: coding workspace */}
                 <section
                   ref={codingWorkspaceRef}
                   id="coding-workspace"
@@ -340,12 +348,13 @@ export default function App() {
                     </span>
                   </div>
 
-                  <div className="grid items-start gap-4 xl:grid-cols-[minmax(340px,0.85fr)_minmax(420px,1.15fr)]">
+                  {/* Editor + Visualizer — stacked on laptop, side-by-side on 2xl */}
+                  <div className="grid gap-4 2xl:grid-cols-2">
                     {editorPanel}
                     {visualizerPanel}
                   </div>
 
-                  <details className="mt-4 rounded-xl border border-white/10 bg-white/3">
+                  <details className="mt-4 rounded-xl border border-white/10 bg-white/[0.03]">
                     <summary className="cursor-pointer px-4 py-3 text-xs font-semibold text-gray-300">
                       Show code blueprint analysis
                     </summary>
@@ -360,7 +369,9 @@ export default function App() {
               </div>
             </main>
           </div>
+
         ) : (
+          /* ── PLAYGROUND MODE ───────────────────────────────────── */
           <main className="space-y-6">
             <section className="rounded-2xl border border-brand-purple/20 bg-gradient-to-r from-brand-purple/10 to-transparent p-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -386,7 +397,7 @@ export default function App() {
               </div>
             </section>
 
-            <div className="grid items-start gap-6 xl:grid-cols-[minmax(460px,0.8fr)_minmax(0,1.2fr)]">
+            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
               <div className="space-y-6">
                 {editorPanel}
                 <div className="h-[360px]">

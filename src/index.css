@@ -22,15 +22,30 @@
   color-scheme: light;
 }
 
+/* ✅ FIX: Give the root element a proper stacking context and full height */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  isolation: isolate;
+}
+
 body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
   background-color: #090a0f;
   color: #f3f4f6;
-  overflow-x: hidden;
+  /* ✅ FIX: Remove overflow-x: hidden — it creates a new stacking context that
+     breaks position:fixed children (modals, sidebars, dropdowns overlap incorrectly).
+     Apply it on #root instead if truly needed. */
   -webkit-font-smoothing: antialiased;
   transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* ✅ FIX: Contain horizontal overflow at the app root, not body */
+#root {
+  overflow-x: hidden;
 }
 
 button,
@@ -71,7 +86,6 @@ input:focus-visible {
   background: #313449;
 }
 
-/* Custom glowing effects */
 .glow-purple {
   box-shadow: 0 0 40px -10px rgba(170, 59, 255, 0.2);
 }
@@ -80,20 +94,23 @@ input:focus-visible {
   box-shadow: 0 0 40px -10px rgba(139, 92, 246, 0.2);
 }
 
-/* Glassmorphism panel */
+/* ✅ FIX: Add position:relative so backdrop-filter creates a proper stacking context */
 .glass-panel {
+  position: relative;
   background: rgba(18, 20, 32, 0.65);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .glass-panel-light {
+  position: relative;
   background: rgba(255, 255, 255, 0.7);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
-/* Animation keyframes */
 @keyframes pulse-border {
   0%, 100% {
     border-color: rgba(139, 92, 246, 0.3);
@@ -107,7 +124,7 @@ input:focus-visible {
   animation: pulse-border 2s infinite ease-in-out;
 }
 
-/* Light theme compatibility for the existing utility-based interface. */
+/* ── Light theme ─────────────────────────────────────────────── */
 .theme-light {
   background: #f4f6fb !important;
   color: #172033 !important;
